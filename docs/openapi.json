@@ -1620,7 +1620,7 @@
                 }
               }
             },
-            "description": "Conflict. Codes: INSUFFICIENT_STOCK, NEED_ALREADY_COVERED, NEED_BELOW_ZERO, INVALID_STATE."
+            "description": "Conflict. Codes: INSUFFICIENT_STOCK, NEED_ALREADY_COVERED, NEED_BELOW_ZERO, INVALID_STATE, QTY_MISMATCH (proposed)."
           },
           "422": {
             "content": {
@@ -1632,7 +1632,7 @@
             },
             "description": "Validation Error"
           },
-          "501": {
+          "503": {
             "content": {
               "application/json": {
                 "schema": {
@@ -1640,7 +1640,7 @@
                 }
               }
             },
-            "description": "NOT_IMPLEMENTED: in the contract but not wired yet."
+            "description": "RETRY_LATER (proposed): busy; retry with the same claim_id."
           }
         },
         "summary": "Reserve qty from a point for a shelter (atomic)",
@@ -1735,7 +1735,7 @@
                 }
               }
             },
-            "description": "Conflict. Codes: INSUFFICIENT_STOCK, NEED_ALREADY_COVERED, NEED_BELOW_ZERO, INVALID_STATE."
+            "description": "Conflict. Codes: INSUFFICIENT_STOCK, NEED_ALREADY_COVERED, NEED_BELOW_ZERO, INVALID_STATE, QTY_MISMATCH (proposed)."
           },
           "422": {
             "content": {
@@ -1747,7 +1747,7 @@
             },
             "description": "Validation Error"
           },
-          "501": {
+          "503": {
             "content": {
               "application/json": {
                 "schema": {
@@ -1755,7 +1755,7 @@
                 }
               }
             },
-            "description": "NOT_IMPLEMENTED: in the contract but not wired yet."
+            "description": "RETRY_LATER (proposed): busy; retry with the same claim_id."
           }
         },
         "summary": "Owning volunteer marks CLAIMED -> CANCELLED and returns the goods",
@@ -1860,7 +1860,7 @@
                 }
               }
             },
-            "description": "Conflict. Codes: INSUFFICIENT_STOCK, NEED_ALREADY_COVERED, NEED_BELOW_ZERO, INVALID_STATE."
+            "description": "Conflict. Codes: INSUFFICIENT_STOCK, NEED_ALREADY_COVERED, NEED_BELOW_ZERO, INVALID_STATE, QTY_MISMATCH (proposed)."
           },
           "422": {
             "content": {
@@ -1986,7 +1986,7 @@
                 }
               }
             },
-            "description": "Conflict. Codes: INSUFFICIENT_STOCK, NEED_ALREADY_COVERED, NEED_BELOW_ZERO, INVALID_STATE."
+            "description": "Conflict. Codes: INSUFFICIENT_STOCK, NEED_ALREADY_COVERED, NEED_BELOW_ZERO, INVALID_STATE, QTY_MISMATCH (proposed)."
           },
           "422": {
             "content": {
@@ -1998,7 +1998,7 @@
             },
             "description": "Validation Error"
           },
-          "501": {
+          "503": {
             "content": {
               "application/json": {
                 "schema": {
@@ -2006,7 +2006,7 @@
                 }
               }
             },
-            "description": "NOT_IMPLEMENTED: in the contract but not wired yet."
+            "description": "RETRY_LATER (proposed): busy; retry with the same claim_id."
           }
         },
         "summary": "Owning volunteer marks PICKED_UP -> DELIVERED",
@@ -2101,7 +2101,7 @@
                 }
               }
             },
-            "description": "Conflict. Codes: INSUFFICIENT_STOCK, NEED_ALREADY_COVERED, NEED_BELOW_ZERO, INVALID_STATE."
+            "description": "Conflict. Codes: INSUFFICIENT_STOCK, NEED_ALREADY_COVERED, NEED_BELOW_ZERO, INVALID_STATE, QTY_MISMATCH (proposed)."
           },
           "422": {
             "content": {
@@ -2113,7 +2113,7 @@
             },
             "description": "Validation Error"
           },
-          "501": {
+          "503": {
             "content": {
               "application/json": {
                 "schema": {
@@ -2121,7 +2121,7 @@
                 }
               }
             },
-            "description": "NOT_IMPLEMENTED: in the contract but not wired yet."
+            "description": "RETRY_LATER (proposed): busy; retry with the same claim_id."
           }
         },
         "summary": "Owning volunteer marks CLAIMED -> PICKED_UP",
@@ -2525,7 +2525,7 @@
                 }
               }
             },
-            "description": "Conflict. Codes: INSUFFICIENT_STOCK, NEED_ALREADY_COVERED, NEED_BELOW_ZERO, INVALID_STATE."
+            "description": "Conflict. Codes: INSUFFICIENT_STOCK, NEED_ALREADY_COVERED, NEED_BELOW_ZERO, INVALID_STATE, QTY_MISMATCH (proposed)."
           },
           "422": {
             "content": {

@@ -89,9 +89,11 @@ def test_public_picker_routes_need_no_headers():
     )
 
 
-def test_valid_authorised_call_fails_explicitly_not_fake_success():
-    response = client.post(
-        "/v1/claims", json=CLAIM_BODY, headers=as_("volunteer", VOLUNTEER)
+def test_unwired_route_fails_explicitly_not_fake_success():
+    response = client.get(
+        "/v1/board",
+        params={"region_id": "demo-north"},
+        headers=as_("volunteer", VOLUNTEER),
     )
     assert response.status_code == 501
     assert response.json() == {
@@ -225,11 +227,11 @@ def test_list_claims_feed_ownership(monkeypatch):
 
 
 @pytest.mark.parametrize("action", ["pickup", "cancel"])
-def test_transition_requires_volunteer_and_valid_id(action):
-    ok = client.post(
+def test_transition_requires_volunteer_and_valid_id(ddb, action):
+    missing = client.post(
         f"/v1/claims/{CLAIM}/{action}", headers=as_("volunteer", VOLUNTEER)
     )
-    assert ok.status_code == 501
+    assert missing.status_code == 404
     assert (
         client.post(
             f"/v1/claims/{CLAIM}/{action}", headers=as_("shelter", SHELTER)
@@ -244,13 +246,13 @@ def test_transition_requires_volunteer_and_valid_id(action):
     )
 
 
-def test_deliver_and_confirm_bodies():
+def test_deliver_and_confirm_bodies(ddb):
     v = as_("volunteer", VOLUNTEER)
     assert (
         client.post(
             f"/v1/claims/{CLAIM}/deliver", json={"qty_reported": 10}, headers=v
         ).status_code
-        == 501
+        == 404
     )
     assert (
         client.post(

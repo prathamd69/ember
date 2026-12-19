@@ -31,8 +31,9 @@ _ERROR_DESCRIPTIONS = {
     403: "FORBIDDEN: missing, invalid or wrong actor.",
     404: "NOT_FOUND: a referenced record does not exist.",
     409: "Conflict. Codes: INSUFFICIENT_STOCK, NEED_ALREADY_COVERED, "
-    "NEED_BELOW_ZERO, INVALID_STATE.",
+    "NEED_BELOW_ZERO, INVALID_STATE, QTY_MISMATCH (proposed).",
     501: "NOT_IMPLEMENTED: in the contract but not wired yet.",
+    503: "RETRY_LATER (proposed): busy; retry with the same claim_id.",
 }
 
 

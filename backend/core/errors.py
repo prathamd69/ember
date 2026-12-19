@@ -58,6 +58,25 @@ class InvalidState(DomainError):
     default_message = "The claim is not in a state that allows this action."
 
 
+class QtyMismatch(DomainError):
+    """Proposed: reported delivery count differs from the claimed qty."""
+
+    status_code = 409
+    code = "QTY_MISMATCH"
+    default_message = "The reported quantity does not match the claim."
+
+
+class RetryLater(DomainError):
+    """Proposed: contention or throttling outlasted the retry budget.
+
+    The client should retry later with the SAME claim_id.
+    """
+
+    status_code = 503
+    code = "RETRY_LATER"
+    default_message = "The system is busy. Please retry with the same request."
+
+
 class NotImplementedYet(DomainError):
     """Route is in the contract but its backend is not wired yet.
 

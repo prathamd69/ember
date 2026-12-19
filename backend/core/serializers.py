@@ -5,7 +5,7 @@ Private fields (contact, change_kind, change_id, internal flags) are dropped.
 
 from typing import Any
 
-from core.models import NeedRow, StockRow
+from core.models import Claim, NeedRow, StockRow
 
 STOCK_FIELDS = (
     "point_id",
@@ -50,3 +50,25 @@ def need_public(row: dict[str, Any], cold_index: float) -> NeedRow:
     data = {field: row[field] for field in NEED_FIELDS}
     data["priority"] = priority(row["need_remaining"], row["urgency"], cold_index)
     return NeedRow(**data)
+
+
+CLAIM_FIELDS = (
+    "claim_id",
+    "volunteer_id",
+    "point_id",
+    "shelter_id",
+    "region_id",
+    "item_type",
+    "qty",
+    "status",
+    "created_at",
+    "expires_at",
+    "updated_at",
+)
+CLAIM_OPTIONAL_FIELDS = ("qty_reported", "qty_received")
+
+
+def claim_public(row: dict[str, Any]) -> Claim:
+    data = {field: row[field] for field in CLAIM_FIELDS}
+    data.update({f: row[f] for f in CLAIM_OPTIONAL_FIELDS if f in row})
+    return Claim(**data)

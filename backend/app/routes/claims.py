@@ -1,10 +1,13 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Path, Query
+from fastapi import APIRouter, Depends, Path, Query, Response
 from fastapi.exceptions import RequestValidationError
 
 from app.auth import Actor, Role, ensure_self, get_actor, require_roles
 from app.errors import error_responses
+from core import claims as engine
+from core import db
+from core.config import get_settings
 from core.errors import Forbidden, NotImplementedYet
 from core.models import (
     UUID4_PATTERN,
@@ -15,6 +18,7 @@ from core.models import (
     EntityId,
     RegionId,
 )
+from core.serializers import claim_public
 
 router = APIRouter(tags=["P0 claims"])
 
@@ -30,16 +34,23 @@ MAX_LIMIT = 100
     response_model=Claim,
     responses={
         200: {"model": Claim, "description": "Replay of an identical earlier request."},
-        **error_responses(403, 404, 409, 501),
+        **error_responses(403, 404, 409, 503),
     },
     summary="Reserve qty from a point for a shelter (atomic)",
 )
 def create_claim(
     body: ClaimCreateRequest,
     actor: Annotated[Actor, Depends(require_roles(Role.VOLUNTEER))],
+    response: Response,
 ) -> Claim:
     ensure_self(actor, body.volunteer_id)
-    raise NotImplementedYet()
+    settings = get_settings()
+    row, created = engine.create_claim(
+        db.get_client(settings), settings, body.model_dump(), actor.user_id
+    )
+    if not created:
+        response.status_code = 200  # replay of an identical earlier request
+    return claim_public(row)
 
 
 @router.get(
@@ -84,7 +95,7 @@ def _require(actor: Actor, role: Role) -> None:
         raise Forbidden("Your role cannot read this feed.")
 
 
-_transition_errors = error_responses(403, 404, 409, 501)
+_transition_errors = error_responses(403, 404, 409, 503)
 
 
 @router.post(
@@ -98,7 +109,11 @@ def pickup_claim(
     claim_id: ClaimIdPath,
     actor: Annotated[Actor, Depends(require_roles(Role.VOLUNTEER))],
 ) -> Claim:
-    raise NotImplementedYet()
+    settings = get_settings()
+    row = engine.pickup_claim(
+        db.get_client(settings), settings, claim_id, actor.user_id
+    )
+    return claim_public(row)
 
 
 @router.post(
@@ -113,7 +128,11 @@ def deliver_claim(
     body: DeliverRequest,
     actor: Annotated[Actor, Depends(require_roles(Role.VOLUNTEER))],
 ) -> Claim:
-    raise NotImplementedYet()
+    settings = get_settings()
+    row = engine.deliver_claim(
+        db.get_client(settings), settings, claim_id, actor.user_id, body.qty_reported
+    )
+    return claim_public(row)
 
 
 @router.post(
@@ -127,14 +146,18 @@ def cancel_claim(
     claim_id: ClaimIdPath,
     actor: Annotated[Actor, Depends(require_roles(Role.VOLUNTEER))],
 ) -> Claim:
-    raise NotImplementedYet()
+    settings = get_settings()
+    row = engine.cancel_claim(
+        db.get_client(settings), settings, claim_id, actor.user_id
+    )
+    return claim_public(row)
 
 
 @router.post(
     "/claims/{claim_id}/confirm",
     operation_id="confirmClaim",
     response_model=Claim,
-    responses=_transition_errors,
+    responses=error_responses(403, 404, 409, 501),
     tags=["P1 claims"],
     summary="P1: destination shelter confirms -> CONFIRMED or DISPUTED",
 )
