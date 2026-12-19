@@ -18,31 +18,42 @@ from core.config import Settings, get_settings
 
 _serializer = TypeSerializer()
 _deserializer = TypeDeserializer()
-_client: Any = None
+_clients: dict[str, Any] = {}
 
-# SDK retries stay small: the claim engine adds its own bounded retries.
-_BOTO_CONFIG = Config(retries={"max_attempts": 2, "mode": "standard"})
+# Normal reads and claim transactions: small SDK retry budget
+# (the claim engine adds its own bounded retries on top).
+_RETRYING = Config(retries={"total_max_attempts": 2, "mode": "standard"})
+# Donation and need deltas: exactly one attempt. A blind retry after an
+# ambiguous failure could add the same quantity twice.
+_SINGLE_ATTEMPT = Config(retries={"total_max_attempts": 1, "mode": "standard"})
 
 
-def get_client(settings: Settings | None = None) -> Any:
-    """Return the shared low-level DynamoDB client, creating it on first use."""
-    global _client
-    if _client is None:
+def _build(kind: str, config: Config, settings: Settings | None) -> Any:
+    if kind not in _clients:
         settings = settings or get_settings()
         settings.require_database()
-        _client = boto3.client(
+        _clients[kind] = boto3.client(
             "dynamodb",
             region_name=settings.aws_region,
             endpoint_url=settings.dynamodb_endpoint_url,
-            config=_BOTO_CONFIG,
+            config=config,
         )
-    return _client
+    return _clients[kind]
+
+
+def get_client(settings: Settings | None = None) -> Any:
+    """Shared low-level DynamoDB client, created on first use."""
+    return _build("retrying", _RETRYING, settings)
+
+
+def get_single_attempt_client(settings: Settings | None = None) -> Any:
+    """Client with SDK retries off, for non-idempotent delta writes."""
+    return _build("single", _SINGLE_ATTEMPT, settings)
 
 
 def reset_client() -> None:
-    """Forget the cached client (used by tests)."""
-    global _client
-    _client = None
+    """Forget cached clients (used by tests)."""
+    _clients.clear()
 
 
 def _to_dynamo_value(value: Any) -> Any:

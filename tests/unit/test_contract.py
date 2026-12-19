@@ -133,11 +133,12 @@ def test_claim_rejects_unknown_field_and_bad_ids():
     assert client.post("/v1/claims", json=upper, headers=headers).status_code == 422
 
 
-def test_donation_owner_and_validation():
+def test_donation_owner_and_validation(ddb):
     body = {"point_id": POINT, "item_type": "blanket", "qty": 20}
+    # Valid and authorised: reaches the real database, which has no seeded rows.
     assert (
         client.post("/v1/donations", json=body, headers=as_("point", POINT)).status_code
-        == 501
+        == 404
     )
     other = "10000000-0000-4000-8000-000000000002"
     assert (
@@ -160,15 +161,15 @@ def test_donation_owner_and_validation():
 @pytest.mark.parametrize(
     "body,status",
     [
-        ({"delta": -5}, 501),
-        ({"delta": 10, "urgency": 3}, 501),
-        ({"delta": 0, "urgency": 2}, 501),
+        ({"delta": -5}, 404),
+        ({"delta": 10, "urgency": 3}, 404),
+        ({"delta": 0, "urgency": 2}, 404),
         ({"delta": 0}, 422),
         ({"delta": 1.5}, 422),
         ({"delta": 5, "urgency": 4}, 422),
     ],
 )
-def test_need_adjust_validation(body, status):
+def test_need_adjust_validation(ddb, body, status):
     full = {"shelter_id": SHELTER, "item_type": "blanket", **body}
     response = client.post("/v1/needs", json=full, headers=as_("shelter", SHELTER))
     assert response.status_code == status

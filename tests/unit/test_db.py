@@ -11,7 +11,7 @@ SITES = "ember-test-sites"
 def test_import_creates_no_client():
     import app.main  # noqa: F401
 
-    assert db._client is None
+    assert db._clients == {}
 
 
 def test_client_refuses_without_ember_env(monkeypatch):
@@ -104,3 +104,11 @@ def test_query_all_crosses_empty_filtered_pages_and_caps(ddb):
 def test_all_seven_tables_exist(ddb):
     names = ddb.list_tables()["TableNames"]
     assert len([n for n in names if n.startswith("ember-test-")]) == 7
+
+
+def test_single_attempt_client_is_separate_and_reused(ddb):
+    single = db.get_single_attempt_client()
+    assert single is not ddb
+    assert db.get_single_attempt_client() is single
+    assert single.meta.config.retries["total_max_attempts"] == 1
+    assert ddb.meta.config.retries["total_max_attempts"] == 2

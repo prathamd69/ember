@@ -2217,16 +2217,6 @@
               }
             },
             "description": "Validation Error"
-          },
-          "501": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "NOT_IMPLEMENTED: in the contract but not wired yet."
           }
         },
         "summary": "Point logs a donation: donated and available both rise by qty",
@@ -2546,16 +2536,6 @@
               }
             },
             "description": "Validation Error"
-          },
-          "501": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "NOT_IMPLEMENTED: in the contract but not wired yet."
           }
         },
         "summary": "Shelter adds a signed delta to its need (never below zero)",
