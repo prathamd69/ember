@@ -5,7 +5,15 @@ Private fields (contact, change_kind, change_id, internal flags) are dropped.
 
 from typing import Any
 
-from core.models import Claim, NeedRow, StockRow
+from core.models import (
+    Claim,
+    LatLon,
+    NeedRow,
+    RegionSummary,
+    Site,
+    StockRow,
+    VolunteerSummary,
+)
 
 STOCK_FIELDS = (
     "point_id",
@@ -72,3 +80,37 @@ def claim_public(row: dict[str, Any]) -> Claim:
     data = {field: row[field] for field in CLAIM_FIELDS}
     data.update({f: row[f] for f in CLAIM_OPTIONAL_FIELDS if f in row})
     return Claim(**data)
+
+
+def region_public(region: dict[str, Any]) -> RegionSummary:
+    """Flat DB fields -> nested center for the frontend."""
+    return RegionSummary(
+        region_id=region["region_id"],
+        name=region["name"],
+        center=LatLon(lat=region["center_lat"], lon=region["center_lon"]),
+        zoom=region["zoom"],
+        item_types=region.get("item_types", []),
+        cold_index=region_cold_index(region),
+        cold_index_updated_at=region.get("cold_index_updated_at"),
+    )
+
+
+def site_public(row: dict[str, Any]) -> Site:
+    """Contact details stay private."""
+    return Site(
+        site_id=row["site_id"],
+        type=row["type"],
+        region_id=row["region_id"],
+        name=row["name"],
+        lat=row["lat"],
+        lon=row["lon"],
+    )
+
+
+def volunteer_public(row: dict[str, Any]) -> VolunteerSummary:
+    """Only ID, name and capacity. No location."""
+    return VolunteerSummary(
+        volunteer_id=row["volunteer_id"],
+        name=row["name"],
+        vehicle_capacity=row["vehicle_capacity"],
+    )

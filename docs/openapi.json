@@ -1336,16 +1336,6 @@
               }
             },
             "description": "Validation Error"
-          },
-          "501": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "NOT_IMPLEMENTED: in the contract but not wired yet."
           }
         },
         "summary": "Region board: sites, stock and needs with priority",
@@ -1508,16 +1498,6 @@
               }
             },
             "description": "Validation Error"
-          },
-          "501": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "NOT_IMPLEMENTED: in the contract but not wired yet."
           }
         },
         "summary": "Newest-first claims for exactly one volunteer, shelter or region",
@@ -2316,16 +2296,6 @@
               }
             },
             "description": "Validation Error"
-          },
-          "501": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "NOT_IMPLEMENTED: in the contract but not wired yet."
           }
         },
         "summary": "Coordinator audit computed from real rows (never hard-coded)",
@@ -2561,16 +2531,6 @@
               }
             },
             "description": "Successful Response"
-          },
-          "501": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "NOT_IMPLEMENTED: in the contract but not wired yet."
           }
         },
         "summary": "List regions for the picker (public)",
@@ -2762,16 +2722,6 @@
               }
             },
             "description": "Validation Error"
-          },
-          "501": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "NOT_IMPLEMENTED: in the contract but not wired yet."
           }
         },
         "summary": "List a region's volunteers for the picker (public)",

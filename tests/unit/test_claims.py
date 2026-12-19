@@ -3,6 +3,7 @@
 Seed: point holds 20 blankets, shelter needs 10 (urgency 3), two volunteers.
 """
 
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 
@@ -102,6 +103,29 @@ SEED = {
 }
 
 
+class Serialized:
+    """Make each moto call atomic, like a real DynamoDB request.
+
+    moto is not thread-safe: without this, two threads can interleave inside
+    one fake transaction and both "win". Real DynamoDB evaluates conditions
+    atomically. Threads still interleave BETWEEN calls (validation reads,
+    reconcile reads, writes), which is the race our engine must handle.
+    """
+
+    def __init__(self, real):
+        self._real = real
+        self._lock = threading.Lock()
+
+    def __getattr__(self, name):
+        method = getattr(self._real, name)
+
+        def locked(*args, **kwargs):
+            with self._lock:
+                return method(*args, **kwargs)
+
+        return locked
+
+
 # ------------------------------------------------------------ create
 
 
@@ -144,14 +168,13 @@ def test_parallel_race_one_winner(seeded):
         request(n, volunteer=VOLUNTEER if n % 2 else VOLUNTEER_2) for n in range(1, 11)
     ]
 
+    fake_db = Serialized(seeded)
+
     def attempt(req):
         try:
-            create(seeded, req)
+            create(fake_db, req)
             return "201"
-        except (NeedAlreadyCovered, InsufficientStock):
-            # moto is not truly isolated across threads, so a loser can glimpse
-            # a half-applied neighbour and name the other shortage. Real
-            # DynamoDB is serializable; Dhruv's dev stress test checks that.
+        except NeedAlreadyCovered:
             return "409"
 
     with ThreadPoolExecutor(max_workers=10) as pool:
@@ -450,10 +473,11 @@ def test_unknown_claim_404(seeded):
 def test_racing_cancels_apply_once(seeded):
     create(seeded, request())
     s = get_settings()
+    fake_db = Serialized(seeded)
 
     def cancel(_):
         try:
-            engine.cancel_claim(seeded, s, cid(1), VOLUNTEER, deps())
+            engine.cancel_claim(fake_db, s, cid(1), VOLUNTEER, deps())
             return "ok"
         except InvalidState:
             return "409"

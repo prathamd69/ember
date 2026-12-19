@@ -81,18 +81,18 @@ def test_actor_headers_are_documented():
     assert {p["name"] for p in params} == {"X-Role", "X-User-Id"}
 
 
-def test_public_picker_routes_need_no_headers():
-    assert client.get("/v1/regions").status_code == 501
+def test_public_picker_routes_need_no_headers(ddb):
+    assert client.get("/v1/regions").status_code == 200
     assert (
         client.get("/v1/volunteers", params={"region_id": "demo-north"}).status_code
-        == 501
+        == 404  # empty database: region not found
     )
 
 
 def test_unwired_route_fails_explicitly_not_fake_success():
     response = client.get(
-        "/v1/board",
-        params={"region_id": "demo-north"},
+        "/v1/alerts",
+        params={"volunteer_id": VOLUNTEER},
         headers=as_("volunteer", VOLUNTEER),
     )
     assert response.status_code == 501
@@ -192,13 +192,13 @@ def test_list_claims_needs_exactly_one_filter():
     )
 
 
-def test_list_claims_feed_ownership(monkeypatch):
+def test_list_claims_feed_ownership(ddb, monkeypatch):
     own = client.get(
         "/v1/claims",
         params={"volunteer_id": VOLUNTEER},
         headers=as_("volunteer", VOLUNTEER),
     )
-    assert own.status_code == 501
+    assert own.status_code == 200 and own.json() == []
     other = client.get(
         "/v1/claims",
         params={"volunteer_id": OTHER_VOLUNTEER},
@@ -208,7 +208,7 @@ def test_list_claims_feed_ownership(monkeypatch):
     shelter = client.get(
         "/v1/claims", params={"shelter_id": SHELTER}, headers=as_("shelter", SHELTER)
     )
-    assert shelter.status_code == 501
+    assert shelter.status_code == 404  # shelter not seeded
     region = client.get(
         "/v1/claims",
         params={"region_id": "demo-north"},
@@ -223,7 +223,7 @@ def test_list_claims_feed_ownership(monkeypatch):
         params={"region_id": "demo-north"},
         headers=as_("coordinator", COORDINATOR),
     )
-    assert coord.status_code == 501
+    assert coord.status_code == 404  # region not seeded
 
 
 @pytest.mark.parametrize("action", ["pickup", "cancel"])
@@ -311,7 +311,7 @@ def test_intake_is_point_only():
     )
 
 
-def test_invariant_health_is_coordinator_only(monkeypatch):
+def test_invariant_health_is_coordinator_only(ddb, monkeypatch):
     params = {"region_id": "demo-north"}
     assert (
         client.get(
@@ -324,15 +324,15 @@ def test_invariant_health_is_coordinator_only(monkeypatch):
     response = client.get(
         "/v1/health/invariant", params=params, headers=as_("coordinator", COORDINATOR)
     )
-    assert response.status_code == 501
+    assert response.status_code == 404  # region not seeded
 
 
-def test_board_requires_an_actor():
+def test_board_requires_an_actor(ddb):
     params = {"region_id": "demo-north"}
     assert client.get("/v1/board", params=params).status_code == 403
     assert (
         client.get(
             "/v1/board", params=params, headers=as_("volunteer", VOLUNTEER)
         ).status_code
-        == 501
+        == 404
     )

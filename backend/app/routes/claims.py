@@ -6,7 +6,7 @@ from fastapi.exceptions import RequestValidationError
 from app.auth import Actor, Role, ensure_self, get_actor, require_roles
 from app.errors import error_responses
 from core import claims as engine
-from core import db
+from core import db, feeds
 from core.config import get_settings
 from core.errors import Forbidden, NotImplementedYet
 from core.models import (
@@ -57,7 +57,7 @@ def create_claim(
     "/claims",
     operation_id="listClaims",
     response_model=list[Claim],
-    responses=error_responses(403, 404, 501),
+    responses=error_responses(403, 404),
     summary="Newest-first claims for exactly one volunteer, shelter or region",
 )
 def list_claims(
@@ -79,15 +79,18 @@ def list_claims(
                 }
             ]
         )
+    settings = get_settings()
+    client = db.get_client(settings)
     if volunteer_id is not None:
         _require(actor, Role.VOLUNTEER)
         ensure_self(actor, volunteer_id)
-    elif shelter_id is not None:
+        return feeds.volunteer_feed(client, settings, volunteer_id, limit)
+    if shelter_id is not None:
         _require(actor, Role.SHELTER)
         ensure_self(actor, shelter_id)
-    else:
-        _require(actor, Role.COORDINATOR)
-    raise NotImplementedYet()
+        return feeds.shelter_feed(client, settings, shelter_id, limit)
+    _require(actor, Role.COORDINATOR)
+    return feeds.region_feed(client, settings, region_id, limit)
 
 
 def _require(actor: Actor, role: Role) -> None:
