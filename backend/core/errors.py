@@ -58,5 +58,16 @@ class InvalidState(DomainError):
     default_message = "The claim is not in a state that allows this action."
 
 
+class NotImplementedYet(DomainError):
+    """Route is in the contract but its backend is not wired yet.
+
+    Deployed routes must fail explicitly instead of returning fake data.
+    """
+
+    status_code = 501
+    code = "NOT_IMPLEMENTED"
+    default_message = "This operation is not available yet."
+
+
 class ConfigError(Exception):
     """Missing or invalid server configuration. Never shown verbatim to clients."""

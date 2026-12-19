@@ -5,10 +5,10 @@ from app.main import app, handler
 client = TestClient(app)
 
 
-def test_list_regions_returns_empty_list():
+def test_regions_fails_explicitly_until_wired():
     response = client.get("/v1/regions")
-    assert response.status_code == 200
-    assert response.json() == []
+    assert response.status_code == 501
+    assert response.json()["error"]["code"] == "NOT_IMPLEMENTED"
 
 
 def test_regions_route_is_in_openapi():

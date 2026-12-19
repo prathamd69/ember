@@ -6,13 +6,42 @@ FastAPI's default 422 validation response is left unchanged.
 """
 
 import logging
+from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
 
 from core.errors import DomainError
 
 logger = logging.getLogger("ember")
+
+
+class ErrorDetail(BaseModel):
+    code: str = Field(examples=["INSUFFICIENT_STOCK"])
+    message: str
+    details: dict[str, Any] = Field(default_factory=dict)
+
+
+class ErrorResponse(BaseModel):
+    error: ErrorDetail
+
+
+_ERROR_DESCRIPTIONS = {
+    403: "FORBIDDEN: missing, invalid or wrong actor.",
+    404: "NOT_FOUND: a referenced record does not exist.",
+    409: "Conflict. Codes: INSUFFICIENT_STOCK, NEED_ALREADY_COVERED, "
+    "NEED_BELOW_ZERO, INVALID_STATE.",
+    501: "NOT_IMPLEMENTED: in the contract but not wired yet.",
+}
+
+
+def error_responses(*status_codes: int) -> dict[int | str, dict[str, Any]]:
+    """OpenAPI 'responses' entries for the given error statuses."""
+    return {
+        code: {"model": ErrorResponse, "description": _ERROR_DESCRIPTIONS[code]}
+        for code in status_codes
+    }
 
 
 def error_body(code: str, message: str, details: dict | None = None) -> dict:

@@ -1,0 +1,146 @@
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Path, Query
+from fastapi.exceptions import RequestValidationError
+
+from app.auth import Actor, Role, ensure_self, get_actor, require_roles
+from app.errors import error_responses
+from core.errors import Forbidden, NotImplementedYet
+from core.models import (
+    UUID4_PATTERN,
+    Claim,
+    ClaimCreateRequest,
+    ConfirmRequest,
+    DeliverRequest,
+    EntityId,
+    RegionId,
+)
+
+router = APIRouter(tags=["P0 claims"])
+
+ClaimIdPath = Annotated[str, Path(pattern=UUID4_PATTERN)]
+DEFAULT_LIMIT = 50
+MAX_LIMIT = 100
+
+
+@router.post(
+    "/claims",
+    operation_id="createClaim",
+    status_code=201,
+    response_model=Claim,
+    responses={
+        200: {"model": Claim, "description": "Replay of an identical earlier request."},
+        **error_responses(403, 404, 409, 501),
+    },
+    summary="Reserve qty from a point for a shelter (atomic)",
+)
+def create_claim(
+    body: ClaimCreateRequest,
+    actor: Annotated[Actor, Depends(require_roles(Role.VOLUNTEER))],
+) -> Claim:
+    ensure_self(actor, body.volunteer_id)
+    raise NotImplementedYet()
+
+
+@router.get(
+    "/claims",
+    operation_id="listClaims",
+    response_model=list[Claim],
+    responses=error_responses(403, 404, 501),
+    summary="Newest-first claims for exactly one volunteer, shelter or region",
+)
+def list_claims(
+    actor: Annotated[Actor, Depends(get_actor)],
+    volunteer_id: Annotated[EntityId | None, Query()] = None,
+    shelter_id: Annotated[EntityId | None, Query()] = None,
+    region_id: Annotated[RegionId | None, Query()] = None,
+    limit: Annotated[int, Query(ge=1, le=MAX_LIMIT)] = DEFAULT_LIMIT,
+) -> list[Claim]:
+    given = [v for v in (volunteer_id, shelter_id, region_id) if v is not None]
+    if len(given) != 1:
+        raise RequestValidationError(
+            [
+                {
+                    "type": "value_error",
+                    "loc": ("query",),
+                    "msg": "Give exactly one of volunteer_id, shelter_id or region_id.",
+                    "input": None,
+                }
+            ]
+        )
+    if volunteer_id is not None:
+        _require(actor, Role.VOLUNTEER)
+        ensure_self(actor, volunteer_id)
+    elif shelter_id is not None:
+        _require(actor, Role.SHELTER)
+        ensure_self(actor, shelter_id)
+    else:
+        _require(actor, Role.COORDINATOR)
+    raise NotImplementedYet()
+
+
+def _require(actor: Actor, role: Role) -> None:
+    if actor.role is not role:
+        raise Forbidden("Your role cannot read this feed.")
+
+
+_transition_errors = error_responses(403, 404, 409, 501)
+
+
+@router.post(
+    "/claims/{claim_id}/pickup",
+    operation_id="pickupClaim",
+    response_model=Claim,
+    responses=_transition_errors,
+    summary="Owning volunteer marks CLAIMED -> PICKED_UP",
+)
+def pickup_claim(
+    claim_id: ClaimIdPath,
+    actor: Annotated[Actor, Depends(require_roles(Role.VOLUNTEER))],
+) -> Claim:
+    raise NotImplementedYet()
+
+
+@router.post(
+    "/claims/{claim_id}/deliver",
+    operation_id="deliverClaim",
+    response_model=Claim,
+    responses=_transition_errors,
+    summary="Owning volunteer marks PICKED_UP -> DELIVERED",
+)
+def deliver_claim(
+    claim_id: ClaimIdPath,
+    body: DeliverRequest,
+    actor: Annotated[Actor, Depends(require_roles(Role.VOLUNTEER))],
+) -> Claim:
+    raise NotImplementedYet()
+
+
+@router.post(
+    "/claims/{claim_id}/cancel",
+    operation_id="cancelClaim",
+    response_model=Claim,
+    responses=_transition_errors,
+    summary="Owning volunteer marks CLAIMED -> CANCELLED and returns the goods",
+)
+def cancel_claim(
+    claim_id: ClaimIdPath,
+    actor: Annotated[Actor, Depends(require_roles(Role.VOLUNTEER))],
+) -> Claim:
+    raise NotImplementedYet()
+
+
+@router.post(
+    "/claims/{claim_id}/confirm",
+    operation_id="confirmClaim",
+    response_model=Claim,
+    responses=_transition_errors,
+    tags=["P1 claims"],
+    summary="P1: destination shelter confirms -> CONFIRMED or DISPUTED",
+)
+def confirm_claim(
+    claim_id: ClaimIdPath,
+    body: ConfirmRequest,
+    actor: Annotated[Actor, Depends(require_roles(Role.SHELTER))],
+) -> Claim:
+    raise NotImplementedYet()
