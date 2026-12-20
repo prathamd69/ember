@@ -1,0 +1,336 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Ember - double-claim-proof winter relief logistics.
+
+Parameters:
+  Env:
+    Type: String
+    Default: dev
+  CorsOrigins:
+    Type: CommaDelimitedList
+    Default: "http://localhost:5173"
+    Description: Allowed frontend origins (add the Amplify URL after hosting is live)
+  AlertEmail:
+    Type: String
+    Description: Email for need-change alerts (must click the SNS confirmation link)
+  BedrockModelId:
+    Type: String
+    Default: ""
+    Description: Empty = fallback parser (no Bedrock)
+  DemoCoordinatorId:
+    Type: String
+    Default: ""
+    Description: Must match the coordinator id Aditya's frontend sends in X-User-Id
+  ClaimTtlSeconds:
+    Type: Number
+    Default: 900
+    Description: Claim expiry. Use 60 for the demo.
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures: [arm64]
+    Timeout: 10
+    MemorySize: 512
+    Environment:
+      Variables:
+        EMBER_ENV: !Ref Env
+        TABLE_SITES: !Ref SitesTable
+        TABLE_STOCK: !Ref StockTable
+        TABLE_NEEDS: !Ref NeedsTable
+        TABLE_CLAIMS: !Ref ClaimsTable
+        TABLE_VOLUNTEERS: !Ref VolunteersTable
+        TABLE_ALERTS: !Ref AlertsTable
+        TABLE_REGIONS: !Ref RegionsTable
+        CLAIM_TTL_SECONDS: !Ref ClaimTtlSeconds
+        ALERT_TOPIC_ARN: !Ref AlertTopic
+        BEDROCK_MODEL_ID: !Ref BedrockModelId
+        DEMO_COORDINATOR_ID: !Ref DemoCoordinatorId
+
+Resources:
+  # ---------------- DynamoDB (on-demand). Indexes are final: CFN allows only one GSI change per update ----------------
+  SitesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub ember-${Env}-sites
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: site_id, AttributeType: S}
+        - {AttributeName: region_id, AttributeType: S}
+      KeySchema:
+        - {AttributeName: site_id, KeyType: HASH}
+      GlobalSecondaryIndexes:
+        - IndexName: by_region
+          KeySchema:
+            - {AttributeName: region_id, KeyType: HASH}
+          Projection: {ProjectionType: ALL}
+
+  StockTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub ember-${Env}-stock
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: point_id, AttributeType: S}
+        - {AttributeName: item_type, AttributeType: S}
+        - {AttributeName: region_id, AttributeType: S}
+      KeySchema:
+        - {AttributeName: point_id, KeyType: HASH}
+        - {AttributeName: item_type, KeyType: RANGE}
+      GlobalSecondaryIndexes:
+        - IndexName: by_region
+          KeySchema:
+            - {AttributeName: region_id, KeyType: HASH}
+          Projection: {ProjectionType: ALL}
+
+  NeedsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub ember-${Env}-needs
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: shelter_id, AttributeType: S}
+        - {AttributeName: item_type, AttributeType: S}
+        - {AttributeName: region_id, AttributeType: S}
+      KeySchema:
+        - {AttributeName: shelter_id, KeyType: HASH}
+        - {AttributeName: item_type, KeyType: RANGE}
+      GlobalSecondaryIndexes:
+        - IndexName: by_region
+          KeySchema:
+            - {AttributeName: region_id, KeyType: HASH}
+          Projection: {ProjectionType: ALL}
+      StreamSpecification:
+        StreamViewType: NEW_AND_OLD_IMAGES
+
+  ClaimsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub ember-${Env}-claims
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: claim_id, AttributeType: S}
+        - {AttributeName: volunteer_id, AttributeType: S}
+        - {AttributeName: region_id, AttributeType: S}
+        - {AttributeName: created_at, AttributeType: S}
+      KeySchema:
+        - {AttributeName: claim_id, KeyType: HASH}
+      GlobalSecondaryIndexes:
+        - IndexName: by_volunteer
+          KeySchema:
+            - {AttributeName: volunteer_id, KeyType: HASH}
+            - {AttributeName: created_at, KeyType: RANGE}
+          Projection: {ProjectionType: ALL}
+        - IndexName: by_region
+          KeySchema:
+            - {AttributeName: region_id, KeyType: HASH}
+            - {AttributeName: created_at, KeyType: RANGE}
+          Projection: {ProjectionType: ALL}
+
+  VolunteersTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub ember-${Env}-volunteers
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: volunteer_id, AttributeType: S}
+        - {AttributeName: region_id, AttributeType: S}
+      KeySchema:
+        - {AttributeName: volunteer_id, KeyType: HASH}
+      GlobalSecondaryIndexes:
+        - IndexName: by_region
+          KeySchema:
+            - {AttributeName: region_id, KeyType: HASH}
+          Projection: {ProjectionType: ALL}
+
+  AlertsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub ember-${Env}-alerts
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: volunteer_id, AttributeType: S}
+        - {AttributeName: created_at, AttributeType: S}
+      KeySchema:
+        - {AttributeName: volunteer_id, KeyType: HASH}
+        - {AttributeName: created_at, KeyType: RANGE}
+
+  RegionsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub ember-${Env}-regions
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: region_id, AttributeType: S}
+      KeySchema:
+        - {AttributeName: region_id, KeyType: HASH}
+
+  # ---------------- HTTP API ----------------
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: !Ref CorsOrigins
+        AllowMethods: [GET, POST, OPTIONS]
+        AllowHeaders: [content-type, x-user-id, x-role]
+        MaxAge: 600
+
+  # ---------------- API Lambda (FastAPI + Mangum, Anant) ----------------
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub ember-${Env}-api
+      CodeUri: ../backend/
+      Handler: app.main.handler
+      Environment:
+        Variables:
+          CLAIM_TIMER_ARN: !Ref ClaimTimer
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref SitesTable}
+        - DynamoDBCrudPolicy: {TableName: !Ref StockTable}
+        - DynamoDBCrudPolicy: {TableName: !Ref NeedsTable}
+        - DynamoDBCrudPolicy: {TableName: !Ref ClaimsTable}
+        - DynamoDBCrudPolicy: {TableName: !Ref VolunteersTable}
+        - DynamoDBCrudPolicy: {TableName: !Ref AlertsTable}
+        - DynamoDBCrudPolicy: {TableName: !Ref RegionsTable}
+        - Statement:
+            - Effect: Allow
+              Action: [states:StartExecution]
+              Resource: !Ref ClaimTimer
+            - Effect: Allow
+              Action: [bedrock:InvokeModel, bedrock:InvokeModelWithResponseStream]
+              Resource: '*'
+      Events:
+        Root:
+          Type: HttpApi
+          Properties: {ApiId: !Ref HttpApi, Path: /, Method: ANY}
+        Proxy:
+          Type: HttpApi
+          Properties: {ApiId: !Ref HttpApi, Path: '/{proxy+}', Method: ANY}
+
+  # ---------------- P1: claim expiry timer (Step Functions Standard) ----------------
+  ClaimReleaseFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub ember-${Env}-claim-release
+      CodeUri: ../backend/
+      Handler: handlers.claim_release.handler
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref StockTable}
+        - DynamoDBCrudPolicy: {TableName: !Ref NeedsTable}
+        - DynamoDBCrudPolicy: {TableName: !Ref ClaimsTable}
+
+  ExpirySweepFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub ember-${Env}-expiry-sweep
+      CodeUri: ../backend/
+      Handler: handlers.expiry_sweep.handler
+      Timeout: 60
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref StockTable}
+        - DynamoDBCrudPolicy: {TableName: !Ref NeedsTable}
+        - DynamoDBCrudPolicy: {TableName: !Ref ClaimsTable}
+      Events:
+        Sweep:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: rate(1 minute)
+
+  ClaimTimer:
+    Type: AWS::Serverless::StateMachine
+    Properties:
+      Name: !Sub ember-${Env}-claim-timer
+      Type: STANDARD
+      Definition:
+        StartAt: WaitForExpiry
+        States:
+          WaitForExpiry:
+            Type: Wait
+            SecondsPath: $.wait_seconds
+            Next: ReleaseClaim
+          ReleaseClaim:
+            Type: Task
+            Resource: '${ReleaseFnArn}'
+            Parameters:
+              claim_id.$: $.claim_id
+            End: true
+      DefinitionSubstitutions:
+        ReleaseFnArn: !GetAtt ClaimReleaseFunction.Arn
+      Policies:
+        - LambdaInvokePolicy: {FunctionName: !Ref ClaimReleaseFunction}
+
+  # ---------------- P1: need-change alerts (Streams -> Lambda -> alerts table + SNS) ----------------
+  AlertTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Sub ember-${Env}-alerts
+
+  AlertEmailSubscription:
+    Type: AWS::SNS::Subscription
+    Properties:
+      TopicArn: !Ref AlertTopic
+      Protocol: email
+      Endpoint: !Ref AlertEmail
+
+  AlertsDlq:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Sub ember-${Env}-alerts-dlq
+
+  StreamAlertsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub ember-${Env}-stream-alerts
+      CodeUri: ../backend/
+      Handler: handlers.stream_alerts.handler
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref AlertsTable}
+        - DynamoDBCrudPolicy: {TableName: !Ref NeedsTable}
+        - DynamoDBCrudPolicy: {TableName: !Ref StockTable}
+        - DynamoDBCrudPolicy: {TableName: !Ref ClaimsTable}
+        - DynamoDBCrudPolicy: {TableName: !Ref VolunteersTable}
+        - DynamoDBCrudPolicy: {TableName: !Ref SitesTable}
+        - DynamoDBCrudPolicy: {TableName: !Ref RegionsTable}
+        - SNSPublishMessagePolicy: {TopicName: !GetAtt AlertTopic.TopicName}
+      Events:
+        NeedsStream:
+          Type: DynamoDB
+          Properties:
+            Stream: !GetAtt NeedsTable.StreamArn
+            StartingPosition: LATEST
+            BatchSize: 10
+            MaximumRetryAttempts: 2
+            FunctionResponseTypes: [ReportBatchItemFailures]
+            DestinationConfig:
+              OnFailure:
+                Type: SQS
+                Destination: !GetAtt AlertsDlq.Arn
+
+  # ---------------- P1: hourly weather -> cold_index (Pratham) ----------------
+  WeatherFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub ember-${Env}-weather
+      CodeUri: ../pipelines/weather/
+      Handler: handler.lambda_handler
+      Timeout: 30
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref RegionsTable}
+      Events:
+        Hourly:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: rate(1 hour)
+
+Outputs:
+  ApiUrl:
+    Value: !Sub https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com
+  ClaimTimerArn:
+    Value: !Ref ClaimTimer
+  AlertTopicArn:
+    Value: !Ref AlertTopic
+  WeatherFunctionName:
+    Value: !Ref WeatherFunction
+  TableNames:
+    Value: !Sub "ember-${Env}-{sites,stock,needs,claims,volunteers,alerts,regions}"

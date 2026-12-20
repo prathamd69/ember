@@ -1,0 +1,22 @@
+version = 0.1
+
+[default.global.parameters]
+stack_name = "ember-dev"
+
+[default.build.parameters]
+template_file = "infra/template.yaml"
+cached = true
+parallel = true
+
+[default.validate.parameters]
+template_file = "infra/template.yaml"
+lint = true
+
+[default.deploy.parameters]
+region = "ap-southeast-2"
+capabilities = "CAPABILITY_IAM"
+confirm_changeset = false
+resolve_s3 = true
+fail_on_empty_changeset = false
+# EDIT AlertEmail and DemoCoordinatorId (add BedrockModelId=<id> only if intake uses Bedrock). Append the Amplify origin to CorsOrigins later (comma separated).
+parameter_overrides = "Env=dev AlertEmail=prathamd2710@gmail.com DemoCoordinatorId=CHANGE_ME ClaimTtlSeconds=900 CorsOrigins=\"http://localhost:5173,https://ember-uykfgo.amplify.app \""
