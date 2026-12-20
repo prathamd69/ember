@@ -1,0 +1,57 @@
+@import 'tailwindcss';
+@theme {
+  --color-frost: #eef3f6;
+  --color-ink: #14232e;
+  --color-deep: #0f5c63;
+  --color-glow: #f2a541;
+  --color-mist: #d5e0e6;
+  --font-sans: 'Atkinson Hyperlegible', system-ui, sans-serif;
+}
+body {
+  background: var(--color-frost);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+.btn {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-weight: 700;
+  background: var(--color-deep);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.btn:disabled {
+  opacity: 0.5;
+}
+.btn.ghost {
+  background: #fff;
+  color: var(--color-deep);
+  border: 2px solid var(--color-deep);
+}
+.card {
+  background: #fff;
+  border: 1px solid var(--color-mist);
+  border-radius: 10px;
+  padding: 12px;
+}
+.inp {
+  min-height: 44px;
+  border: 2px solid var(--color-mist);
+  border-radius: 8px;
+  padding: 0 10px;
+  background: #fff;
+  width: 100%;
+}
+:focus-visible {
+  outline: 3px solid var(--color-glow);
+  outline-offset: 2px;
+}
+.leaflet-container {
+  height: 100%;
+  width: 100%;
+  border-radius: 10px;
+}
