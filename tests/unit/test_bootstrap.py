@@ -5,7 +5,7 @@ from app.main import app, handler
 client = TestClient(app)
 
 
-def test_list_regions_returns_empty_list():
+def test_regions_reads_the_database(ddb):
     response = client.get("/v1/regions")
     assert response.status_code == 200
     assert response.json() == []

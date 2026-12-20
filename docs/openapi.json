@@ -1,0 +1,2734 @@
+{
+  "components": {
+    "schemas": {
+      "Alert": {
+        "properties": {
+          "alert_id": {
+            "examples": [
+              "10000000-0000-4000-8000-000000000001"
+            ],
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Alert Id",
+            "type": "string"
+          },
+          "created_at": {
+            "examples": [
+              "2026-12-19T10:00:00Z"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+            "title": "Created At",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/AlertPayload"
+          },
+          "type": {
+            "$ref": "#/components/schemas/AlertType"
+          }
+        },
+        "required": [
+          "alert_id",
+          "type",
+          "message",
+          "payload",
+          "created_at"
+        ],
+        "title": "Alert",
+        "type": "object"
+      },
+      "AlertPayload": {
+        "properties": {
+          "extra_km": {
+            "description": "Estimated, not live traffic.",
+            "minimum": 0.0,
+            "title": "Extra Km",
+            "type": "number"
+          },
+          "extra_qty": {
+            "examples": [
+              10
+            ],
+            "exclusiveMinimum": 0.0,
+            "title": "Extra Qty",
+            "type": "integer"
+          },
+          "item_type": {
+            "examples": [
+              "blanket"
+            ],
+            "pattern": "^[a-z][a-z0-9_-]{0,39}$",
+            "title": "Item Type",
+            "type": "string"
+          },
+          "shelter_id": {
+            "examples": [
+              "10000000-0000-4000-8000-000000000001"
+            ],
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Shelter Id",
+            "type": "string"
+          },
+          "suggested_point_id": {
+            "examples": [
+              "10000000-0000-4000-8000-000000000001"
+            ],
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Suggested Point Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "shelter_id",
+          "item_type",
+          "extra_qty",
+          "suggested_point_id",
+          "extra_km"
+        ],
+        "title": "AlertPayload",
+        "type": "object"
+      },
+      "AlertType": {
+        "enum": [
+          "NEED_CHANGED"
+        ],
+        "title": "AlertType",
+        "type": "string"
+      },
+      "Board": {
+        "properties": {
+          "as_of": {
+            "examples": [
+              "2026-12-19T10:00:00Z"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+            "title": "As Of",
+            "type": "string"
+          },
+          "cold_index": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Cold Index",
+            "type": "number"
+          },
+          "needs": {
+            "items": {
+              "$ref": "#/components/schemas/NeedRow"
+            },
+            "title": "Needs",
+            "type": "array"
+          },
+          "region": {
+            "$ref": "#/components/schemas/RegionSummary"
+          },
+          "sites": {
+            "items": {
+              "$ref": "#/components/schemas/Site"
+            },
+            "title": "Sites",
+            "type": "array"
+          },
+          "stock": {
+            "items": {
+              "$ref": "#/components/schemas/StockRow"
+            },
+            "title": "Stock",
+            "type": "array"
+          }
+        },
+        "required": [
+          "region",
+          "sites",
+          "stock",
+          "needs",
+          "cold_index",
+          "as_of"
+        ],
+        "title": "Board",
+        "type": "object"
+      },
+      "Claim": {
+        "properties": {
+          "claim_id": {
+            "examples": [
+              "10000000-0000-4000-8000-000000000001"
+            ],
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Claim Id",
+            "type": "string"
+          },
+          "created_at": {
+            "examples": [
+              "2026-12-19T10:00:00Z"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+            "title": "Created At",
+            "type": "string"
+          },
+          "expires_at": {
+            "examples": [
+              "2026-12-19T10:00:00Z"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "item_type": {
+            "examples": [
+              "blanket"
+            ],
+            "pattern": "^[a-z][a-z0-9_-]{0,39}$",
+            "title": "Item Type",
+            "type": "string"
+          },
+          "point_id": {
+            "examples": [
+              "10000000-0000-4000-8000-000000000001"
+            ],
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Point Id",
+            "type": "string"
+          },
+          "qty": {
+            "examples": [
+              10
+            ],
+            "exclusiveMinimum": 0.0,
+            "title": "Qty",
+            "type": "integer"
+          },
+          "qty_received": {
+            "anyOf": [
+              {
+                "examples": [
+                  10
+                ],
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qty Received"
+          },
+          "qty_reported": {
+            "anyOf": [
+              {
+                "examples": [
+                  10
+                ],
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qty Reported"
+          },
+          "region_id": {
+            "examples": [
+              "demo-north"
+            ],
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Region Id",
+            "type": "string"
+          },
+          "shelter_id": {
+            "examples": [
+              "10000000-0000-4000-8000-000000000001"
+            ],
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Shelter Id",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ClaimStatus"
+          },
+          "updated_at": {
+            "examples": [
+              "2026-12-19T10:00:00Z"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "volunteer_id": {
+            "examples": [
+              "10000000-0000-4000-8000-000000000001"
+            ],
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Volunteer Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "claim_id",
+          "volunteer_id",
+          "point_id",
+          "shelter_id",
+          "region_id",
+          "item_type",
+          "qty",
+          "status",
+          "created_at",
+          "expires_at",
+          "updated_at"
+        ],
+        "title": "Claim",
+        "type": "object"
+      },
+      "ClaimCreateRequest": {
+        "additionalProperties": false,
+        "examples": [
+          {
+            "claim_id": "40000000-0000-4000-8000-000000000001",
+            "item_type": "blanket",
+            "point_id": "10000000-0000-4000-8000-000000000001",
+            "qty": 10,
+            "shelter_id": "20000000-0000-4000-8000-000000000001",
+            "volunteer_id": "30000000-0000-4000-8000-000000000001"
+          }
+        ],
+        "properties": {
+          "claim_id": {
+            "examples": [
+              "10000000-0000-4000-8000-000000000001"
+            ],
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Claim Id",
+            "type": "string"
+          },
+          "item_type": {
+            "examples": [
+              "blanket"
+            ],
+            "pattern": "^[a-z][a-z0-9_-]{0,39}$",
+            "title": "Item Type",
+            "type": "string"
+          },
+          "point_id": {
+            "examples": [
+              "10000000-0000-4000-8000-000000000001"
+            ],
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Point Id",
+            "type": "string"
+          },
+          "qty": {
+            "examples": [
+              10
+            ],
+            "exclusiveMinimum": 0.0,
+            "title": "Qty",
+            "type": "integer"
+          },
+          "shelter_id": {
+            "examples": [
+              "10000000-0000-4000-8000-000000000001"
+            ],
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Shelter Id",
+            "type": "string"
+          },
+          "volunteer_id": {
+            "examples": [
+              "10000000-0000-4000-8000-000000000001"
+            ],
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Volunteer Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "claim_id",
+          "volunteer_id",
+          "point_id",
+          "shelter_id",
+          "item_type",
+          "qty"
+        ],
+        "title": "ClaimCreateRequest",
+        "type": "object"
+      },
+      "ClaimStatus": {
+        "enum": [
+          "CLAIMED",
+          "PICKED_UP",
+          "DELIVERED",
+          "CANCELLED",
+          "EXPIRED",
+          "CONFIRMED",
+          "DISPUTED"
+        ],
+        "title": "ClaimStatus",
+        "type": "string"
+      },
+      "Confidence": {
+        "enum": [
+          "HIGH",
+          "LOW"
+        ],
+        "title": "Confidence",
+        "type": "string"
+      },
+      "ConfirmRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "qty_received": {
+            "examples": [
+              10
+            ],
+            "exclusiveMinimum": 0.0,
+            "title": "Qty Received",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "qty_received"
+        ],
+        "title": "ConfirmRequest",
+        "type": "object"
+      },
+      "DeliverRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "qty_reported": {
+            "examples": [
+              10
+            ],
+            "exclusiveMinimum": 0.0,
+            "title": "Qty Reported",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "qty_reported"
+        ],
+        "title": "DeliverRequest",
+        "type": "object"
+      },
+      "DonationRequest": {
+        "additionalProperties": false,
+        "examples": [
+          {
+            "item_type": "blanket",
+            "point_id": "10000000-0000-4000-8000-000000000001",
+            "qty": 20
+          }
+        ],
+        "properties": {
+          "donor_name": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Donor Name"
+          },
+          "item_type": {
+            "examples": [
+              "blanket"
+            ],
+            "pattern": "^[a-z][a-z0-9_-]{0,39}$",
+            "title": "Item Type",
+            "type": "string"
+          },
+          "point_id": {
+            "examples": [
+              "10000000-0000-4000-8000-000000000001"
+            ],
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Point Id",
+            "type": "string"
+          },
+          "qty": {
+            "examples": [
+              10
+            ],
+            "exclusiveMinimum": 0.0,
+            "title": "Qty",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "point_id",
+          "item_type",
+          "qty"
+        ],
+        "title": "DonationRequest",
+        "type": "object"
+      },
+      "ErrorDetail": {
+        "properties": {
+          "code": {
+            "examples": [
+              "INSUFFICIENT_STOCK"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "details": {
+            "additionalProperties": true,
+            "title": "Details",
+            "type": "object"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorDetail",
+        "type": "object"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorDetail"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "title": "ErrorResponse",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "IntakeItem": {
+        "properties": {
+          "item_type": {
+            "examples": [
+              "blanket"
+            ],
+            "pattern": "^[a-z][a-z0-9_-]{0,39}$",
+            "title": "Item Type",
+            "type": "string"
+          },
+          "qty": {
+            "examples": [
+              10
+            ],
+            "exclusiveMinimum": 0.0,
+            "title": "Qty",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "item_type",
+          "qty"
+        ],
+        "title": "IntakeItem",
+        "type": "object"
+      },
+      "IntakePreview": {
+        "properties": {
+          "confidence": {
+            "$ref": "#/components/schemas/Confidence"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/IntakeItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "needs_confirmation": {
+            "const": true,
+            "default": true,
+            "title": "Needs Confirmation",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "confidence"
+        ],
+        "title": "IntakePreview",
+        "type": "object"
+      },
+      "IntakeRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "point_id": {
+            "examples": [
+              "10000000-0000-4000-8000-000000000001"
+            ],
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Point Id",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "point_id",
+          "text"
+        ],
+        "title": "IntakeRequest",
+        "type": "object"
+      },
+      "InvariantReport": {
+        "properties": {
+          "checked_at": {
+            "examples": [
+              "2026-12-19T10:00:00Z"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+            "title": "Checked At",
+            "type": "string"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "violations": {
+            "items": {
+              "$ref": "#/components/schemas/InvariantViolation"
+            },
+            "title": "Violations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ok",
+          "violations",
+          "checked_at"
+        ],
+        "title": "InvariantReport",
+        "type": "object"
+      },
+      "InvariantViolation": {
+        "properties": {
+          "actual": {
+            "title": "Actual",
+            "type": "integer"
+          },
+          "code": {
+            "examples": [
+              "POINT_BALANCE_MISMATCH"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "expected": {
+            "title": "Expected",
+            "type": "integer"
+          },
+          "keys": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Keys",
+            "type": "object"
+          }
+        },
+        "required": [
+          "code",
+          "keys",
+          "expected",
+          "actual"
+        ],
+        "title": "InvariantViolation",
+        "type": "object"
+      },
+      "LatLon": {
+        "properties": {
+          "lat": {
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Lon",
+            "type": "number"
+          }
+        },
+        "required": [
+          "lat",
+          "lon"
+        ],
+        "title": "LatLon",
+        "type": "object"
+      },
+      "NeedAdjustRequest": {
+        "additionalProperties": false,
+        "examples": [
+          {
+            "delta": 10,
+            "item_type": "blanket",
+            "shelter_id": "20000000-0000-4000-8000-000000000001",
+            "urgency": 3
+          }
+        ],
+        "properties": {
+          "delta": {
+            "description": "Signed change to need_remaining.",
+            "title": "Delta",
+            "type": "integer"
+          },
+          "item_type": {
+            "examples": [
+              "blanket"
+            ],
+            "pattern": "^[a-z][a-z0-9_-]{0,39}$",
+            "title": "Item Type",
+            "type": "string"
+          },
+          "shelter_id": {
+            "examples": [
+              "10000000-0000-4000-8000-000000000001"
+            ],
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Shelter Id",
+            "type": "string"
+          },
+          "urgency": {
+            "anyOf": [
+              {
+                "maximum": 3.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Urgency"
+          }
+        },
+        "required": [
+          "shelter_id",
+          "item_type",
+          "delta"
+        ],
+        "title": "NeedAdjustRequest",
+        "type": "object"
+      },
+      "NeedRow": {
+        "properties": {
+          "delivered": {
+            "minimum": 0.0,
+            "title": "Delivered",
+            "type": "integer"
+          },
+          "in_transit": {
+            "minimum": 0.0,
+            "title": "In Transit",
+            "type": "integer"
+          },
+          "item_type": {
+            "examples": [
+              "blanket"
+            ],
+            "pattern": "^[a-z][a-z0-9_-]{0,39}$",
+            "title": "Item Type",
+            "type": "string"
+          },
+          "need_remaining": {
+            "minimum": 0.0,
+            "title": "Need Remaining",
+            "type": "integer"
+          },
+          "priority": {
+            "description": "need_remaining x urgency x (1 + 2 x cold_index)",
+            "minimum": 0.0,
+            "title": "Priority",
+            "type": "number"
+          },
+          "region_id": {
+            "examples": [
+              "demo-north"
+            ],
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Region Id",
+            "type": "string"
+          },
+          "shelter_id": {
+            "examples": [
+              "10000000-0000-4000-8000-000000000001"
+            ],
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Shelter Id",
+            "type": "string"
+          },
+          "updated_at": {
+            "examples": [
+              "2026-12-19T10:00:00Z"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "urgency": {
+            "maximum": 3.0,
+            "minimum": 1.0,
+            "title": "Urgency",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "shelter_id",
+          "item_type",
+          "region_id",
+          "need_remaining",
+          "in_transit",
+          "delivered",
+          "urgency",
+          "priority",
+          "updated_at"
+        ],
+        "title": "NeedRow",
+        "type": "object"
+      },
+      "RegionSummary": {
+        "properties": {
+          "center": {
+            "$ref": "#/components/schemas/LatLon"
+          },
+          "cold_index": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Cold Index",
+            "type": "number"
+          },
+          "cold_index_updated_at": {
+            "anyOf": [
+              {
+                "examples": [
+                  "2026-12-19T10:00:00Z"
+                ],
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cold Index Updated At"
+          },
+          "item_types": {
+            "items": {
+              "examples": [
+                "blanket"
+              ],
+              "pattern": "^[a-z][a-z0-9_-]{0,39}$",
+              "type": "string"
+            },
+            "title": "Item Types",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "region_id": {
+            "examples": [
+              "demo-north"
+            ],
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Region Id",
+            "type": "string"
+          },
+          "zoom": {
+            "title": "Zoom",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "region_id",
+          "name",
+          "center",
+          "zoom",
+          "item_types",
+          "cold_index"
+        ],
+        "title": "RegionSummary",
+        "type": "object"
+      },
+      "RunSuggestion": {
+        "properties": {
+          "stops": {
+            "items": {
+              "$ref": "#/components/schemas/SuggestedStop"
+            },
+            "maxItems": 3,
+            "title": "Stops",
+            "type": "array"
+          }
+        },
+        "required": [
+          "stops"
+        ],
+        "title": "RunSuggestion",
+        "type": "object"
+      },
+      "Site": {
+        "properties": {
+          "lat": {
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Lon",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "region_id": {
+            "examples": [
+              "demo-north"
+            ],
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Region Id",
+            "type": "string"
+          },
+          "site_id": {
+            "examples": [
+              "10000000-0000-4000-8000-000000000001"
+            ],
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Site Id",
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/SiteType"
+          }
+        },
+        "required": [
+          "site_id",
+          "type",
+          "region_id",
+          "name",
+          "lat",
+          "lon"
+        ],
+        "title": "Site",
+        "type": "object"
+      },
+      "SiteType": {
+        "enum": [
+          "POINT",
+          "SHELTER"
+        ],
+        "title": "SiteType",
+        "type": "string"
+      },
+      "StockRow": {
+        "properties": {
+          "available": {
+            "minimum": 0.0,
+            "title": "Available",
+            "type": "integer"
+          },
+          "delivered": {
+            "minimum": 0.0,
+            "title": "Delivered",
+            "type": "integer"
+          },
+          "donated": {
+            "minimum": 0.0,
+            "title": "Donated",
+            "type": "integer"
+          },
+          "item_type": {
+            "examples": [
+              "blanket"
+            ],
+            "pattern": "^[a-z][a-z0-9_-]{0,39}$",
+            "title": "Item Type",
+            "type": "string"
+          },
+          "point_id": {
+            "examples": [
+              "10000000-0000-4000-8000-000000000001"
+            ],
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Point Id",
+            "type": "string"
+          },
+          "region_id": {
+            "examples": [
+              "demo-north"
+            ],
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Region Id",
+            "type": "string"
+          },
+          "reserved": {
+            "minimum": 0.0,
+            "title": "Reserved",
+            "type": "integer"
+          },
+          "updated_at": {
+            "examples": [
+              "2026-12-19T10:00:00Z"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "point_id",
+          "item_type",
+          "region_id",
+          "available",
+          "reserved",
+          "delivered",
+          "donated",
+          "updated_at"
+        ],
+        "title": "StockRow",
+        "type": "object"
+      },
+      "SuggestedStop": {
+        "properties": {
+          "item_type": {
+            "examples": [
+              "blanket"
+            ],
+            "pattern": "^[a-z][a-z0-9_-]{0,39}$",
+            "title": "Item Type",
+            "type": "string"
+          },
+          "km": {
+            "description": "Estimated distance, not live traffic.",
+            "minimum": 0.0,
+            "title": "Km",
+            "type": "number"
+          },
+          "point": {
+            "$ref": "#/components/schemas/Site"
+          },
+          "qty": {
+            "examples": [
+              10
+            ],
+            "exclusiveMinimum": 0.0,
+            "title": "Qty",
+            "type": "integer"
+          },
+          "shelter": {
+            "$ref": "#/components/schemas/Site"
+          }
+        },
+        "required": [
+          "point",
+          "shelter",
+          "item_type",
+          "qty",
+          "km"
+        ],
+        "title": "SuggestedStop",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "VolunteerSummary": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "vehicle_capacity": {
+            "examples": [
+              10
+            ],
+            "exclusiveMinimum": 0.0,
+            "title": "Vehicle Capacity",
+            "type": "integer"
+          },
+          "volunteer_id": {
+            "examples": [
+              "10000000-0000-4000-8000-000000000001"
+            ],
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Volunteer Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "volunteer_id",
+          "name",
+          "vehicle_capacity"
+        ],
+        "title": "VolunteerSummary",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "Ember",
+    "version": "0.2.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/v1/alerts": {
+      "get": {
+        "operationId": "listAlerts",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "volunteer_id",
+            "required": true,
+            "schema": {
+              "examples": [
+                "10000000-0000-4000-8000-000000000001"
+              ],
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "title": "Volunteer Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Role"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-User-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Alert"
+                  },
+                  "title": "Response Listalerts",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FORBIDDEN: missing, invalid or wrong actor."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "NOT_IMPLEMENTED: in the contract but not wired yet."
+          }
+        },
+        "summary": "P1: a volunteer's own need-change alerts, newest first",
+        "tags": [
+          "P1 alerts"
+        ]
+      }
+    },
+    "/v1/board": {
+      "get": {
+        "operationId": "getBoard",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "region_id",
+            "required": true,
+            "schema": {
+              "examples": [
+                "demo-north"
+              ],
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Region Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Role"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-User-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Board"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FORBIDDEN: missing, invalid or wrong actor."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "NOT_FOUND: a referenced record does not exist."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Region board: sites, stock and needs with priority",
+        "tags": [
+          "P0 board"
+        ]
+      }
+    },
+    "/v1/claims": {
+      "get": {
+        "operationId": "listClaims",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "volunteer_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "examples": [
+                    "10000000-0000-4000-8000-000000000001"
+                  ],
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Volunteer Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "shelter_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "examples": [
+                    "10000000-0000-4000-8000-000000000001"
+                  ],
+                  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Shelter Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "region_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "examples": [
+                    "demo-north"
+                  ],
+                  "maxLength": 64,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Region Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Role"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-User-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Claim"
+                  },
+                  "title": "Response Listclaims",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FORBIDDEN: missing, invalid or wrong actor."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "NOT_FOUND: a referenced record does not exist."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Newest-first claims for exactly one volunteer, shelter or region",
+        "tags": [
+          "P0 claims"
+        ]
+      },
+      "post": {
+        "operationId": "createClaim",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Role"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-User-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Claim"
+                }
+              }
+            },
+            "description": "Replay of an identical earlier request."
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Claim"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FORBIDDEN: missing, invalid or wrong actor."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "NOT_FOUND: a referenced record does not exist."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict. Codes: INSUFFICIENT_STOCK, NEED_ALREADY_COVERED, NEED_BELOW_ZERO, INVALID_STATE, QTY_MISMATCH (proposed)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "RETRY_LATER (proposed): busy; retry with the same claim_id."
+          }
+        },
+        "summary": "Reserve qty from a point for a shelter (atomic)",
+        "tags": [
+          "P0 claims"
+        ]
+      }
+    },
+    "/v1/claims/{claim_id}/cancel": {
+      "post": {
+        "operationId": "cancelClaim",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "claim_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "title": "Claim Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Role"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-User-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Claim"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FORBIDDEN: missing, invalid or wrong actor."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "NOT_FOUND: a referenced record does not exist."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict. Codes: INSUFFICIENT_STOCK, NEED_ALREADY_COVERED, NEED_BELOW_ZERO, INVALID_STATE, QTY_MISMATCH (proposed)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "RETRY_LATER (proposed): busy; retry with the same claim_id."
+          }
+        },
+        "summary": "Owning volunteer marks CLAIMED -> CANCELLED and returns the goods",
+        "tags": [
+          "P0 claims"
+        ]
+      }
+    },
+    "/v1/claims/{claim_id}/confirm": {
+      "post": {
+        "operationId": "confirmClaim",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "claim_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "title": "Claim Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Role"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-User-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Claim"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FORBIDDEN: missing, invalid or wrong actor."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "NOT_FOUND: a referenced record does not exist."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict. Codes: INSUFFICIENT_STOCK, NEED_ALREADY_COVERED, NEED_BELOW_ZERO, INVALID_STATE, QTY_MISMATCH (proposed)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "NOT_IMPLEMENTED: in the contract but not wired yet."
+          }
+        },
+        "summary": "P1: destination shelter confirms -> CONFIRMED or DISPUTED",
+        "tags": [
+          "P0 claims",
+          "P1 claims"
+        ]
+      }
+    },
+    "/v1/claims/{claim_id}/deliver": {
+      "post": {
+        "operationId": "deliverClaim",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "claim_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "title": "Claim Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Role"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-User-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeliverRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Claim"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FORBIDDEN: missing, invalid or wrong actor."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "NOT_FOUND: a referenced record does not exist."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict. Codes: INSUFFICIENT_STOCK, NEED_ALREADY_COVERED, NEED_BELOW_ZERO, INVALID_STATE, QTY_MISMATCH (proposed)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "RETRY_LATER (proposed): busy; retry with the same claim_id."
+          }
+        },
+        "summary": "Owning volunteer marks PICKED_UP -> DELIVERED",
+        "tags": [
+          "P0 claims"
+        ]
+      }
+    },
+    "/v1/claims/{claim_id}/pickup": {
+      "post": {
+        "operationId": "pickupClaim",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "claim_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "title": "Claim Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Role"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-User-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Claim"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FORBIDDEN: missing, invalid or wrong actor."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "NOT_FOUND: a referenced record does not exist."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict. Codes: INSUFFICIENT_STOCK, NEED_ALREADY_COVERED, NEED_BELOW_ZERO, INVALID_STATE, QTY_MISMATCH (proposed)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "RETRY_LATER (proposed): busy; retry with the same claim_id."
+          }
+        },
+        "summary": "Owning volunteer marks CLAIMED -> PICKED_UP",
+        "tags": [
+          "P0 claims"
+        ]
+      }
+    },
+    "/v1/donations": {
+      "post": {
+        "operationId": "createDonation",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Role"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-User-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DonationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockRow"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FORBIDDEN: missing, invalid or wrong actor."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "NOT_FOUND: a referenced record does not exist."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Point logs a donation: donated and available both rise by qty",
+        "tags": [
+          "P0 donations"
+        ]
+      }
+    },
+    "/v1/health/invariant": {
+      "get": {
+        "operationId": "getInvariantHealth",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "region_id",
+            "required": true,
+            "schema": {
+              "examples": [
+                "demo-north"
+              ],
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Region Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Role"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-User-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvariantReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FORBIDDEN: missing, invalid or wrong actor."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "NOT_FOUND: a referenced record does not exist."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Coordinator audit computed from real rows (never hard-coded)",
+        "tags": [
+          "P0 health"
+        ]
+      }
+    },
+    "/v1/intake/parse": {
+      "post": {
+        "operationId": "parseIntake",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Role"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-User-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntakeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakePreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FORBIDDEN: missing, invalid or wrong actor."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "NOT_FOUND: a referenced record does not exist."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "NOT_IMPLEMENTED: in the contract but not wired yet."
+          }
+        },
+        "summary": "P1: parse free text into a donation preview (never writes)",
+        "tags": [
+          "P1 intake"
+        ]
+      }
+    },
+    "/v1/needs": {
+      "post": {
+        "operationId": "adjustNeed",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Role"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-User-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NeedAdjustRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NeedRow"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FORBIDDEN: missing, invalid or wrong actor."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "NOT_FOUND: a referenced record does not exist."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict. Codes: INSUFFICIENT_STOCK, NEED_ALREADY_COVERED, NEED_BELOW_ZERO, INVALID_STATE, QTY_MISMATCH (proposed)."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Shelter adds a signed delta to its need (never below zero)",
+        "tags": [
+          "P0 needs"
+        ]
+      }
+    },
+    "/v1/regions": {
+      "get": {
+        "operationId": "listRegions",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RegionSummary"
+                  },
+                  "title": "Response Listregions",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List regions for the picker (public)",
+        "tags": [
+          "P0 regions"
+        ]
+      }
+    },
+    "/v1/runs/suggest": {
+      "get": {
+        "operationId": "suggestRun",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "volunteer_id",
+            "required": true,
+            "schema": {
+              "examples": [
+                "10000000-0000-4000-8000-000000000001"
+              ],
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "title": "Volunteer Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lat",
+            "required": true,
+            "schema": {
+              "maximum": 90,
+              "minimum": -90,
+              "title": "Lat",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lon",
+            "required": true,
+            "schema": {
+              "maximum": 180,
+              "minimum": -180,
+              "title": "Lon",
+              "type": "number"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Role"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-User-Id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-User-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunSuggestion"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "FORBIDDEN: missing, invalid or wrong actor."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "NOT_FOUND: a referenced record does not exist."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "NOT_IMPLEMENTED: in the contract but not wired yet."
+          }
+        },
+        "summary": "P1: read-only greedy run suggestion (no reservation)",
+        "tags": [
+          "P1 runs"
+        ]
+      }
+    },
+    "/v1/volunteers": {
+      "get": {
+        "operationId": "listVolunteers",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "region_id",
+            "required": true,
+            "schema": {
+              "examples": [
+                "demo-north"
+              ],
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Region Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/VolunteerSummary"
+                  },
+                  "title": "Response Listvolunteers",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "NOT_FOUND: a referenced record does not exist."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List a region's volunteers for the picker (public)",
+        "tags": [
+          "P0 volunteers"
+        ]
+      }
+    }
+  }
+}
