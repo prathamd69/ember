@@ -290,7 +290,8 @@ def test_p1_reads_are_owner_only():
         == 403
     )
     params = {"volunteer_id": VOLUNTEER, "lat": 28.6, "lon": 77.2}
-    assert client.get("/v1/runs/suggest", params=params, headers=v).status_code == 501
+    other = {**params, "volunteer_id": OTHER_VOLUNTEER}
+    assert client.get("/v1/runs/suggest", params=other, headers=v).status_code == 403
     bad = {**params, "lat": 95}
     assert client.get("/v1/runs/suggest", params=bad, headers=v).status_code == 422
 

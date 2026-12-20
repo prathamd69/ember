@@ -2541,6 +2541,7 @@
     },
     "/v1/runs/suggest": {
       "get": {
+        "description": "Up to three proposed legs from the caller's position. Nothing is reserved: each leg must still be claimed with POST /v1/claims. km is a straight-line estimate x 1.3, not live traffic. An empty stops list is a normal answer.",
         "operationId": "suggestRun",
         "parameters": [
           {
@@ -2651,16 +2652,6 @@
               }
             },
             "description": "Validation Error"
-          },
-          "501": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "NOT_IMPLEMENTED: in the contract but not wired yet."
           }
         },
         "summary": "P1: read-only greedy run suggestion (no reservation)",
