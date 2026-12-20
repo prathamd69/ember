@@ -6,9 +6,9 @@ from fastapi.exceptions import RequestValidationError
 from app.auth import Actor, Role, ensure_self, get_actor, require_roles
 from app.errors import error_responses
 from core import claims as engine
-from core import db, feeds
+from core import db, feeds, timer
 from core.config import get_settings
-from core.errors import Forbidden, NotImplementedYet
+from core.errors import Forbidden
 from core.models import (
     UUID4_PATTERN,
     Claim,
@@ -50,6 +50,9 @@ def create_claim(
     )
     if not created:
         response.status_code = 200  # replay of an identical earlier request
+    elif row.get("expiry_enabled"):
+        # Only a new commit starts a timer. A failure is logged, never raised.
+        timer.start_claim_timer(timer.get_sfn_client(settings), settings, row)
     return claim_public(row)
 
 
@@ -160,7 +163,7 @@ def cancel_claim(
     "/claims/{claim_id}/confirm",
     operation_id="confirmClaim",
     response_model=Claim,
-    responses=error_responses(403, 404, 409, 501),
+    responses=error_responses(403, 404, 409, 503),
     tags=["P1 claims"],
     summary="P1: destination shelter confirms -> CONFIRMED or DISPUTED",
 )
@@ -169,4 +172,8 @@ def confirm_claim(
     body: ConfirmRequest,
     actor: Annotated[Actor, Depends(require_roles(Role.SHELTER))],
 ) -> Claim:
-    raise NotImplementedYet()
+    settings = get_settings()
+    row = engine.confirm_claim(
+        db.get_client(settings), settings, claim_id, actor.user_id, body.qty_received
+    )
+    return claim_public(row)
