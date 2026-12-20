@@ -5,6 +5,7 @@ import { api } from '../api'
 import { ENV } from '../env'
 import { useAuth } from '../store'
 import type { Board, Region, Role, Volunteer, User } from '../types'
+const COORD_ID = import.meta.env.VITE_COORDINATOR_ID || '50000000-0000-4000-8000-000000000001'
 const ROLES: { r: Role; l: string }[] = [
   { r: 'volunteer', l: 'Volunteer' },
   { r: 'shelter', l: 'Shelter' },
@@ -34,7 +35,7 @@ export default function Picker() {
       if (role === 'coordinator')
         return [
           {
-            id: import.meta.env.VITE_COORDINATOR_ID || 'C1',
+            id: COORD_ID,
             name: 'Regional coordinator',
             role,
             region: rid,
@@ -47,7 +48,9 @@ export default function Picker() {
           role: 'volunteer' as Role,
           region: rid,
         }))
-      const b = await api<Board>('GET', `/board?region_id=${rid}`)
+      const b = await api<Board>('GET', `/board?region_id=${rid}`, undefined, {
+        user: { id: COORD_ID, name: 'picker', role: 'coordinator', region: rid },
+      })
       return b.sites
         .filter((s) => s.type === (role === 'shelter' ? 'SHELTER' : 'POINT'))
         .map((s) => ({ id: s.site_id, name: s.name, role: role as Role, region: rid }))
