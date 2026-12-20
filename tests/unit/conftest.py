@@ -7,7 +7,7 @@ so no unit test can ever reach real AWS.
 import pytest
 from moto import mock_aws
 
-from core import db, timer
+from core import alerts, db, intake, timer
 from core.config import TABLE_ENV_VARS, reset_settings
 from devtools.tables import create_all
 
@@ -35,15 +35,21 @@ def safe_aws_env(monkeypatch):
         "STRICT_CAPACITY",
         "CLAIM_TIMER_ARN",
         "CLAIM_TTL_SECONDS",
+        "ALERT_TOPIC_ARN",
+        "BEDROCK_MODEL_ID",
     ):
         monkeypatch.delenv(var, raising=False)
     reset_settings()
     db.reset_client()
     timer.reset_client()
+    alerts.reset_client()
+    intake.reset_client()
     yield
     reset_settings()
     db.reset_client()
     timer.reset_client()
+    alerts.reset_client()
+    intake.reset_client()
 
 
 @pytest.fixture

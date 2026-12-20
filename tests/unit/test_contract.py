@@ -89,20 +89,11 @@ def test_public_picker_routes_need_no_headers(ddb):
     )
 
 
-def test_unwired_route_fails_explicitly_not_fake_success():
-    response = client.get(
-        "/v1/alerts",
-        params={"volunteer_id": VOLUNTEER},
-        headers=as_("volunteer", VOLUNTEER),
-    )
-    assert response.status_code == 501
-    assert response.json() == {
-        "error": {
-            "code": "NOT_IMPLEMENTED",
-            "message": "This operation is not available yet.",
-            "details": {},
-        }
-    }
+def test_every_operation_is_wired():
+    """No route documents 501 any more: all 15 operations are real."""
+    for path in app.openapi()["paths"].values():
+        for operation in path.values():
+            assert "501" not in operation.get("responses", {})
 
 
 @pytest.mark.parametrize(
@@ -275,13 +266,13 @@ def test_deliver_and_confirm_bodies(ddb):
     )
 
 
-def test_p1_reads_are_owner_only():
+def test_p1_reads_are_owner_only(ddb):
     v = as_("volunteer", VOLUNTEER)
     assert (
         client.get(
             "/v1/alerts", params={"volunteer_id": VOLUNTEER}, headers=v
         ).status_code
-        == 501
+        == 200
     )
     assert (
         client.get(
@@ -296,13 +287,13 @@ def test_p1_reads_are_owner_only():
     assert client.get("/v1/runs/suggest", params=bad, headers=v).status_code == 422
 
 
-def test_intake_is_point_only():
+def test_intake_is_point_only(ddb):
     body = {"point_id": POINT, "text": "20 kambal"}
     assert (
         client.post(
             "/v1/intake/parse", json=body, headers=as_("point", POINT)
         ).status_code
-        == 501
+        == 404  # empty database: point not found
     )
     assert (
         client.post(

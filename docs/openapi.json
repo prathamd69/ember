@@ -1145,6 +1145,7 @@
   "paths": {
     "/v1/alerts": {
       "get": {
+        "description": "Up to 50 newest alerts. Advisory only: nothing is reserved. extra_km is an estimate, not live traffic.",
         "operationId": "listAlerts",
         "parameters": [
           {
@@ -1227,16 +1228,6 @@
               }
             },
             "description": "Validation Error"
-          },
-          "501": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "NOT_IMPLEMENTED: in the contract but not wired yet."
           }
         },
         "summary": "P1: a volunteer's own need-change alerts, newest first",
@@ -2306,6 +2297,7 @@
     },
     "/v1/intake/parse": {
       "post": {
+        "description": "Returns a draft list of {item_type, qty} for the point's region. Nothing is saved: post each confirmed line to POST /v1/donations. LOW confidence means the fallback parser was used or the model answer was unclear.",
         "operationId": "parseIntake",
         "parameters": [
           {
@@ -2391,16 +2383,6 @@
               }
             },
             "description": "Validation Error"
-          },
-          "501": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "NOT_IMPLEMENTED: in the contract but not wired yet."
           }
         },
         "summary": "P1: parse free text into a donation preview (never writes)",
