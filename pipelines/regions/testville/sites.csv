@@ -1,0 +1,4 @@
+site_id,type,name,lat,lon,contact
+tv-pt1,POINT,Testville Collection Point,18.5300,73.8500,
+tv-sh1,SHELTER,Testville Shelter A,18.5100,73.8700,
+tv-sh2,SHELTER,Testville Shelter B,18.5400,73.8400,

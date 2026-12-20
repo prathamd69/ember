@@ -1,0 +1,11 @@
+{
+  "region_id": "delhi",
+  "name": "Delhi NCR",
+  "center": {"lat": 28.6139, "lon": 77.2090},
+  "zoom": 11,
+  "item_types": ["blanket", "jacket", "sweater"],
+  "claim_ttl_seconds": 900,
+  "cold_threshold_c": 15,
+  "weather_point": {"lat": 28.6139, "lon": 77.2090},
+  "timezone": "Asia/Kolkata"
+}

@@ -1,0 +1,12 @@
+site_id,type,name,lat,lon,contact
+pt-saket,POINT,Saket Community Hall,28.5245,77.2066,+91-98100-00001
+pt-cp,POINT,Connaught Place Donation Desk,28.6315,77.2167,+91-98100-00002
+pt-lajpat,POINT,Lajpat Nagar Relief Counter,28.5700,77.2430,+91-98100-00003
+pt-rohini,POINT,Rohini Sector 7 Collection Point,28.7160,77.1130,+91-98100-00004
+pt-dwarka,POINT,Dwarka Sector 10 Collection Point,28.5823,77.0500,+91-98100-00005
+sh-pushta,SHELTER,Yamuna Pushta Night Shelter,28.6672,77.2570,+91-98100-00011
+sh-skk,SHELTER,Sarai Kale Khan Night Shelter,28.5877,77.2569,+91-98100-00012
+sh-jama,SHELTER,Jama Masjid Night Shelter,28.6507,77.2334,+91-98100-00013
+sh-kgate,SHELTER,Kashmere Gate ISBT Night Shelter,28.6675,77.2285,+91-98100-00014
+sh-anand,SHELTER,Anand Vihar Night Shelter,28.6469,77.3160,+91-98100-00015
+sh-okhla,SHELTER,Okhla Night Shelter,28.5355,77.2750,+91-98100-00016

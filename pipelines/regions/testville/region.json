@@ -1,0 +1,11 @@
+{
+  "region_id": "testville",
+  "name": "Testville (dummy second region)",
+  "center": {"lat": 18.5204, "lon": 73.8567},
+  "zoom": 12,
+  "item_types": ["blanket", "jacket"],
+  "claim_ttl_seconds": 900,
+  "cold_threshold_c": 18,
+  "weather_point": {"lat": 18.5204, "lon": 73.8567},
+  "timezone": "Asia/Kolkata"
+}

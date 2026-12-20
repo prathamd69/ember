@@ -1,0 +1,25 @@
+{
+  "stock": {
+    "pt-saket":   {"blanket": 60, "jacket": 35, "sweater": 25},
+    "pt-cp":      {"blanket": 80, "jacket": 20, "sweater": 40},
+    "pt-lajpat":  {"blanket": 45, "jacket": 30, "sweater": 15},
+    "pt-rohini":  {"blanket": 70, "jacket": 10, "sweater": 30},
+    "pt-dwarka":  {"blanket": 25, "jacket": 40, "sweater": 20}
+  },
+  "needs": {
+    "sh-pushta": {"blanket": {"qty": 40, "urgency": 3}, "jacket": {"qty": 15, "urgency": 2}, "sweater": {"qty": 10, "urgency": 1}},
+    "sh-skk":    {"blanket": {"qty": 30, "urgency": 3}, "jacket": {"qty": 20, "urgency": 2}},
+    "sh-jama":   {"blanket": {"qty": 25, "urgency": 2}, "sweater": {"qty": 20, "urgency": 2}},
+    "sh-kgate":  {"blanket": {"qty": 35, "urgency": 3}, "jacket": {"qty": 10, "urgency": 1}},
+    "sh-anand":  {"blanket": {"qty": 20, "urgency": 1}, "jacket": {"qty": 25, "urgency": 2}, "sweater": {"qty": 15, "urgency": 1}},
+    "sh-okhla":  {"blanket": {"qty": 28, "urgency": 2}, "sweater": {"qty": 12, "urgency": 1}}
+  },
+  "volunteers": [
+    {"volunteer_id": "vol-aarav",  "name": "Aarav Sharma", "vehicle_capacity": 40, "lat": 28.5300, "lon": 77.2100},
+    {"volunteer_id": "vol-diya",   "name": "Diya Mehta",   "vehicle_capacity": 25, "lat": 28.6280, "lon": 77.2200},
+    {"volunteer_id": "vol-kabir",  "name": "Kabir Singh",  "vehicle_capacity": 60, "lat": 28.7100, "lon": 77.1200},
+    {"volunteer_id": "vol-meera",  "name": "Meera Iyer",   "vehicle_capacity": 30, "lat": 28.5750, "lon": 77.2400},
+    {"volunteer_id": "vol-rohan",  "name": "Rohan Gupta",  "vehicle_capacity": 50, "lat": 28.5800, "lon": 77.0600},
+    {"volunteer_id": "vol-sana",   "name": "Sana Khan",    "vehicle_capacity": 20, "lat": 28.6500, "lon": 77.2300}
+  ]
+}

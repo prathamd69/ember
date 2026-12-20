@@ -1,0 +1,10 @@
+{
+  "stock": {"tv-pt1": {"blanket": 30, "jacket": 20}},
+  "needs": {
+    "tv-sh1": {"blanket": {"qty": 15, "urgency": 2}},
+    "tv-sh2": {"jacket": {"qty": 10, "urgency": 1}}
+  },
+  "volunteers": [
+    {"volunteer_id": "tv-vol1", "name": "Test Volunteer", "vehicle_capacity": 20, "lat": 18.5200, "lon": 73.8550}
+  ]
+}
