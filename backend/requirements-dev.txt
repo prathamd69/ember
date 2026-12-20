@@ -1,0 +1,6 @@
+-r requirements.txt
+uvicorn
+pytest
+httpx
+moto[dynamodb]
+ruff
