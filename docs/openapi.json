@@ -1852,7 +1852,7 @@
             },
             "description": "Validation Error"
           },
-          "501": {
+          "503": {
             "content": {
               "application/json": {
                 "schema": {
@@ -1860,7 +1860,7 @@
                 }
               }
             },
-            "description": "NOT_IMPLEMENTED: in the contract but not wired yet."
+            "description": "RETRY_LATER (proposed): busy; retry with the same claim_id."
           }
         },
         "summary": "P1: destination shelter confirms -> CONFIRMED or DISPUTED",

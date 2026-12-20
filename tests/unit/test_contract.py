@@ -265,7 +265,7 @@ def test_deliver_and_confirm_bodies(ddb):
         client.post(
             f"/v1/claims/{CLAIM}/confirm", json={"qty_received": 9}, headers=s
         ).status_code
-        == 501
+        == 404
     )
     assert (
         client.post(

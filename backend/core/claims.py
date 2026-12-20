@@ -368,6 +368,7 @@ def _apply_transition(
     expected: ClaimStatus,
     new_status: ClaimStatus,
     owner: str | None,
+    owner_field: str = "volunteer_id",
     deps: Deps,
     stock_moves: dict[str, int] | None = None,
     need_moves: dict[str, int] | None = None,
@@ -386,9 +387,9 @@ def _apply_transition(
         sets = ["#status = :new", "#upd = :now"]
         conditions = ["#status = :expected"]
         if owner is not None:
-            names["#vol"] = "volunteer_id"
-            values[":vol"] = db.to_value(owner)
-            conditions.append("#vol = :vol")
+            names["#owner"] = owner_field
+            values[":owner"] = db.to_value(owner)
+            conditions.append("#owner = :owner")
         if expiry:
             names["#exp"] = "expires_at"
             conditions.append("#exp > :now" if expiry == "before" else "#exp <= :now")
@@ -597,3 +598,39 @@ def release_expired_claim(
     except InvalidState:
         return "NOOP_STATUS"  # picked up or cancelled in the meantime
     return "EXPIRED"
+
+
+def confirm_claim(
+    client: Any,
+    settings: Settings,
+    claim_id: str,
+    actor_id: str,
+    qty_received: int,
+    deps: Deps | None = None,
+) -> dict:
+    """P1: destination shelter confirms a DELIVERED claim.
+
+    Matching count -> CONFIRMED. Any other count -> DISPUTED for coordinator
+    review. Never moves stock or need: a dispute does not rewrite inventory.
+    """
+    deps = deps or Deps()
+    claim = get_claim(client, settings, claim_id)
+    if claim is None:
+        raise NotFound("Claim not found.", {"claim_id": claim_id})
+    if claim["shelter_id"] != actor_id:
+        raise Forbidden("Only the destination shelter can confirm this claim.")
+    _require_status(claim, ClaimStatus.DELIVERED)
+    outcome = (
+        ClaimStatus.CONFIRMED if qty_received == claim["qty"] else ClaimStatus.DISPUTED
+    )
+    return _apply_transition(
+        client,
+        settings,
+        claim,
+        expected=ClaimStatus.DELIVERED,
+        new_status=outcome,
+        owner=actor_id,
+        owner_field="shelter_id",
+        deps=deps,
+        claim_extra={"qty_received": qty_received},
+    )

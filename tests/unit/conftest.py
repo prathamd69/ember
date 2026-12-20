@@ -7,7 +7,7 @@ so no unit test can ever reach real AWS.
 import pytest
 from moto import mock_aws
 
-from core import db
+from core import db, timer
 from core.config import TABLE_ENV_VARS, reset_settings
 from devtools.tables import create_all
 
@@ -29,13 +29,21 @@ def safe_aws_env(monkeypatch):
     monkeypatch.setenv("EMBER_ENV", "test")
     for var, _ in TABLE_ENV_VARS.values():
         monkeypatch.delenv(var, raising=False)
-    for var in ("DYNAMODB_ENDPOINT_URL", "DEMO_COORDINATOR_ID", "STRICT_CAPACITY"):
+    for var in (
+        "DYNAMODB_ENDPOINT_URL",
+        "DEMO_COORDINATOR_ID",
+        "STRICT_CAPACITY",
+        "CLAIM_TIMER_ARN",
+        "CLAIM_TTL_SECONDS",
+    ):
         monkeypatch.delenv(var, raising=False)
     reset_settings()
     db.reset_client()
+    timer.reset_client()
     yield
     reset_settings()
     db.reset_client()
+    timer.reset_client()
 
 
 @pytest.fixture
